@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>爆炸地震學 | 近地表爆炸事件之地面最大速度 (PGV) 衰減關係研究</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F8F7F4',
+            paperDark: '#EFECE6',
+            ink: '#243038',
+            slateBlue: '#3F5E6D',
+            mutedTeal: '#4C7C7B',
+            terracotta: '#C4684B',
+            amberSoft: '#D99B52',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8F7F4;
+      color: #243038;
+      font-family: "Noto Sans TC", system-ui, sans-serif;
+    }
+    .ink-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(63, 94, 109, 0.14);
+      box-shadow: 0 8px 28px rgba(36, 48, 56, 0.05);
+    }
+    .paper-texture {
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(76, 124, 123, 0.08), transparent 36%),
+        radial-gradient(circle at 86% 24%, rgba(196, 104, 75, 0.07), transparent 34%),
+        radial-gradient(circle at 50% 85%, rgba(63, 94, 109, 0.06), transparent 40%);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+    }
+    input[type="range"] {
+      accent-color: #4C7C7B;
+    }
+    .case-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.3s ease;
+      opacity: 0;
+    }
+    .case-card.open .case-detail {
+      max-height: 220px;
+      opacity: 1;
+    }
+    .case-card.open .case-chevron {
+      transform: rotate(180deg);
+    }
+    .case-chevron {
+      transition: transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="paper-texture antialiased">
+
+  <!-- Top Reading Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent">
+    <div id="progressBar" class="h-full bg-gradient-to-r from-slateBlue via-mutedTeal to-terracotta w-0 transition-all duration-100"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-paper/85 border-b border-slateBlue/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="#hero" class="flex items-center gap-2.5 group">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slateBlue text-white font-serif font-bold text-sm shadow-sm">震</span>
+          <span class="font-serif font-bold text-lg text-ink tracking-wide">爆炸地震學</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-ink/80">
+          <a href="#hero" class="hover:text-terracotta transition-colors">首頁導覽</a>
+          <a href="#overview" class="hover:text-terracotta transition-colors">爆炸與法醫地震學</a>
+          <a href="#discrimination" class="hover:text-terracotta transition-colors">核試爆與天然地震</a>
+          <a href="#taiger" class="hover:text-terracotta transition-colors">TAIGER 炸測實驗</a>
+          <a href="#applications" class="hover:text-terracotta transition-colors">應用與結論</a>
+          <a href="#reflection" class="px-3.5 py-1.5 rounded-full bg-slateBlue text-white hover:bg-mutedTeal transition-colors">演講心得</a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="menuBtn" class="md:hidden p-2 rounded-lg text-ink hover:bg-paperDark transition-colors" aria-label="開啟選單">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slateBlue/10 bg-paper/95 backdrop-blur-md">
+      <div class="px-4 py-3 space-y-2 text-sm font-medium">
+        <a href="#hero" class="block py-2 px-3 rounded-lg hover:bg-paperDark">首頁導覽</a>
+        <a href="#overview" class="block py-2 px-3 rounded-lg hover:bg-paperDark">爆炸與法醫地震學</a>
+        <a href="#discrimination" class="block py-2 px-3 rounded-lg hover:bg-paperDark">核試爆與天然地震</a>
+        <a href="#taiger" class="block py-2 px-3 rounded-lg hover:bg-paperDark">TAIGER 炸測實驗</a>
+        <a href="#applications" class="block py-2 px-3 rounded-lg hover:bg-paperDark">應用與結論</a>
+        <a href="#reflection" class="block py-2 px-3 rounded-lg bg-slateBlue text-white text-center">演講心得</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section id="hero" class="relative overflow-hidden min-h-[78vh] flex items-center">
+    <canvas id="heroWaveCanvas" class="absolute inset-0 w-full h-full opacity-60 pointer-events-none"></canvas>
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-slateBlue/15 text-xs font-semibold text-slateBlue tracking-wider mb-6 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
+          中央研究院地球科學研究所 · 專題演講筆記與互動解析
+        </div>
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-ink leading-tight tracking-tight mb-5">
+          爆炸地震學
+          <span class="block text-xl sm:text-2xl lg:text-3xl font-sans font-normal text-slateBlue mt-3">
+            近地表爆炸事件之地面最大速度 (PGV) 衰減關係研究
+          </span>
+        </h1>
+        <p class="text-base sm:text-lg text-ink/75 leading-relaxed mb-8 max-w-2xl">
+          當沒有目擊證人時，地震波就是最誠實的紀錄者。透過波形頻譜分析、核試爆監測與臺灣 TAIGER 炸測實驗，一窺人類如何用地震學解讀地底與近地表的爆炸秘密。
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="#discrimination" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-terracotta text-white font-medium shadow-md hover:bg-terracotta/90 transition-all">
+            體驗震波頻譜模擬器
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+          <a href="#reflection" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/90 border border-slateBlue/20 text-slateBlue font-medium hover:bg-white transition-all shadow-sm">
+            閱讀演講心得
+          </a>
+        </div>
+        <div class="mt-10 pt-6 border-t border-slateBlue/15 inline-flex items-center gap-3 text-sm text-ink/70">
+          <span class="font-semibold text-ink">講者：梁文宗</span>
+          <span>|</span>
+          <span>中央研究院地球科學研究所</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: 爆炸與法醫地震學 -->
+  <section id="overview" class="py-20 border-t border-slateBlue/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-mutedTeal mb-2">01 · Overview</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mb-5">爆炸與法醫地震學</h2>
+          <p class="text-ink/80 leading-relaxed mb-6">
+            <strong class="text-ink">Explosion / Forensic Seismology</strong>：在沒有目擊證人的情況下，運用地震學原理分析地震波形與震波傳播特徵，重建引起地面震動的意外事件輪廓。
+          </p>
+          <div class="ink-card rounded-2xl p-6 border-l-4 border-l-mutedTeal">
+            <div class="flex items-center gap-2 text-sm font-bold text-slateBlue mb-2">
+              <svg class="w-5 h-5 text-mutedTeal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              CTBTO：全面核試爆禁止條約組織
+            </div>
+            <p class="text-sm text-ink/75 leading-relaxed">
+              透過全球佈建的地震、次聲波、水聲與放射性核種監測網，24 小時偵測地下核試爆，確保國際條約落實，也使爆炸地震學成為維繫全球安全的重要科學工具。
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold text-slateBlue">經典法醫地震學實例（點擊展開詳情）</h3>
+          </div>
+          <div class="space-y-4">
+            <!-- Case 1 -->
+            <div class="case-card ink-card rounded-2xl p-5 cursor-pointer hover:border-terracotta/40 transition-colors" onclick="toggleCase(this)">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <span class="px-3 py-1 rounded-lg bg-terracotta/10 text-terracotta text-xs font-bold">1998</span>
+                  <h4 class="font-semibold text-ink">肯亞美國大使館恐怖攻擊</h4>
+                </div>
+                <svg class="case-chevron w-5 h-5 text-slateBlue flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+              <div class="case-detail mt-3 pt-3 border-t border-slateBlue/10 text-sm text-ink/75 leading-relaxed">
+                利用奈洛比周邊地震測站所記錄的炸藥衝擊波與聲波訊號，研究人員得以精確推算出爆炸當量、發生時間以及震波耦合至地表的能量特徵，協助釐清恐攻事件的物理規模。
+              </div>
+            </div>
+
+            <!-- Case 2 -->
+            <div class="case-card ink-card rounded-2xl p-5 cursor-pointer hover:border-terracotta/40 transition-colors" onclick="toggleCase(this)">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <span class="px-3 py-1 rounded-lg bg-slateBlue/10 text-slateBlue text-xs font-bold">2000</span>
+                  <h4 class="font-semibold text-ink">北海俄羅斯 Kursk 核潛艦魚雷室爆炸</h4>
+                </div>
+                <svg class="case-chevron w-5 h-5 text-slateBlue flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+              <div class="case-detail mt-3 pt-3 border-t border-slateBlue/10 text-sm text-ink/75 leading-relaxed">
+                儘管事發於深海且缺乏即時目擊紀錄，北歐與俄羅斯地震網清楚偵測到兩次間隔約兩分鐘的爆炸訊號，證實為魚雷室爆炸而非潛艦碰撞，並推算出第二次爆炸相當於數公噸 TNT 當量。
+              </div>
+            </div>
+
+            <!-- Case 3 -->
+            <div class="case-card ink-card rounded-2xl p-5 cursor-pointer hover:border-terracotta/40 transition-colors" onclick="toggleCase(this)">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <span class="px-3 py-1 rounded-lg bg-amberSoft/15 text-amber-800 text-xs font-bold">2000</span>
+                  <h4 class="font-semibold text-ink">美國新墨西哥州瓦斯輸送管爆炸案</h4>
+                </div>
+                <svg class="case-chevron w-5 h-5 text-slateBlue flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+              <div class="case-detail mt-3 pt-3 border-t border-slateBlue/10 text-sm text-ink/75 leading-relaxed">
+                瓦斯高壓管線破裂爆炸所產生的震波與聲波被區域地震站記錄下來，透過對波形與到時差的重建，證實了管線洩漏與爆炸發生的精確序列。
+              </div>
+            </div>
+
+            <!-- Case 4 -->
+            <div class="case-card ink-card rounded-2xl p-5 cursor-pointer hover:border-terracotta/40 transition-colors" onclick="toggleCase(this)">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <span class="px-3 py-1 rounded-lg bg-mutedTeal/15 text-mutedTeal text-xs font-bold">2017</span>
+                  <h4 class="font-semibold text-ink">南韓浦項地熱發電廠誘發 M5.4 地震</h4>
+                </div>
+                <svg class="case-chevron w-5 h-5 text-slateBlue flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+              <div class="case-detail mt-3 pt-3 border-t border-slateBlue/10 text-sm text-ink/75 leading-relaxed">
+                透過高精度微震定位與應力分析，科學家發現深層注水作業使斷層滑移而被誘發成規模 5.4 地震，凸顯了地震學在評估人類工程活動與災害風險上的關鍵角色。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 核試爆與天然地震的差異 & 互動式模擬器 -->
+  <section id="discrimination" class="py-20 bg-paperDark/60 border-t border-slateBlue/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-10">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta mb-2">02 · Discrimination</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mb-4">核試爆與天然地震的差異：Pg vs. Lg 頻譜比法</h2>
+        <p class="text-ink/80 leading-relaxed">
+          天然地震源自斷層錯動，產生較強的剪力波（S / Lg 波）；地下爆炸則是等向膨脹，激發強烈的壓縮波（P / Pg 波）。在實務上，科學家常透過 <strong>Pg 與 Lg 波的頻譜比值</strong> 作為重要判別指標，但同時必須考慮頻率、傳播路徑與背景雜訊的影響。
+        </p>
+      </div>
+
+      <!-- Wave Type Cards -->
+      <div class="grid md:grid-cols-3 gap-5 mb-10">
+        <div class="ink-card rounded-2xl p-5">
+          <div class="text-xs font-bold text-terracotta mb-1">壓縮波 · Primary</div>
+          <h3 class="font-serif text-xl font-bold text-ink mb-2">P 波 / Pg 波</h3>
+          <p class="text-sm text-ink/75 leading-relaxed">
+            傳播速度最快、最先抵達測站。地下爆炸因均勻向四周推擠介質，因此相較天然地震會產生特別顯著的 Pg 能量。
+          </p>
+        </div>
+        <div class="ink-card rounded-2xl p-5">
+          <div class="text-xs font-bold text-slateBlue mb-1">地殼導波 · Shear</div>
+          <h3 class="font-serif text-xl font-bold text-ink mb-2">Lg 波</h3>
+          <p class="text-sm text-ink/75 leading-relaxed">
+            在地殼波導中多次反射傳播的剪力波，平均波速約 3.5 km/s，常見於區域距離 120–2000 km。天然斷層錯動會產生較強的 Lg 波。
+          </p>
+        </div>
+        <div class="ink-card rounded-2xl p-5">
+          <div class="text-xs font-bold text-mutedTeal mb-1">表面波 · Surface</div>
+          <h3 class="font-serif text-xl font-bold text-ink mb-2">雷利波 (Rayleigh Wave)</h3>
+          <p class="text-sm text-ink/75 leading-relaxed">
+            沿地表傳播的長週期表面波（如週期 T₀ = 20 s）。2017 年北韓核試爆觀測發現，其在日本海下方的振幅衰減呈現明顯的空間差異，反映地下構造不均質性。
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Simulator -->
+      <div class="ink-card rounded-3xl p-6 sm:p-8 border border-slateBlue/15">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slateBlue/10">
+          <div>
+            <h3 class="font-serif text-2xl font-bold text-ink">互動式地震波形與 Pg/Lg 頻譜比模擬器</h3>
+            <p class="text-sm text-ink/70 mt-1">切換事件類型並調整頻率與雜訊，觀察波形振幅與頻譜比值的變化</p>
+          </div>
+          <!-- Event Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-paperDark border border-slateBlue/15">
+            <button id="btnEq" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slateBlue shadow-sm" onclick="setEventType('eq')">
+              天然地震 (Earthquake)
+            </button>
+            <button id="btnExp" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-ink/70 hover:text-ink" onclick="setEventType('exp')">
+              地下核試爆 / 炸測 (Explosion)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 mt-6 items-center">
+          <!-- Canvas Waveform -->
+          <div class="lg:col-span-8">
+            <div class="bg-[#1C262B] rounded-2xl p-4 shadow-inner">
+              <div class="flex items-center justify-between text-xs text-slate-300 mb-2 font-mono">
+                <span id="simLabel">模擬測站：MDJ 牡丹江測站 | 事件：天然地震</span>
+                <span class="flex items-center gap-3">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#E07A5F]"></span> Pg 視窗</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#81B29A]"></span> Lg 視窗</span>
+                </span>
+              </div>
+              <canvas id="simCanvas" height="220" class="rounded-lg"></canvas>
+            </div>
+
+            <!-- Sliders -->
+            <div class="grid sm:grid-cols-2 gap-6 mt-5">
+              <div>
+                <div class="flex justify-between text-sm mb-1.5">
+                  <label for="freqSlider" class="font-medium text-ink">分析頻率 (Frequency)</label>
+                  <span id="freqVal" class="font-mono font-semibold text-mutedTeal">4.0 Hz</span>
+                </div>
+                <input id="freqSlider" type="range" min="1" max="10" step="0.5" value="4" class="w-full" />
+                <div class="flex justify-between text-[11px] text-ink/50 mt-1">
+                  <span>1 Hz (低頻)</span>
+                  <span>10 Hz (高頻區分更明顯)</span>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1.5">
+                  <label for="noiseSlider" class="font-medium text-ink">背景雜訊 / 距離干擾 (Noise)</label>
+                  <span id="noiseVal" class="font-mono font-semibold text-terracotta">15%</span>
+                </div>
+                <input id="noiseSlider" type="range" min="0" max="60" step="5" value="15" class="w-full" />
+                <div class="flex justify-between text-[11px] text-ink/50 mt-1">
+                  <span>0% (低雜訊)</span>
+                  <span>60% (高雜訊影響判讀)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ratio Readout -->
+          <div class="lg:col-span-4 space-y-5">
+            <div class="p-5 rounded-2xl bg-paper border border-slateBlue/15">
+              <div class="text-xs font-semibold text-ink/60 uppercase tracking-wider mb-1">計算指標</div>
+              <div class="text-sm text-ink/80 mb-2">Pg / Lg 頻譜比值 (log₁₀)</div>
+              <div id="ratioReadout" class="font-mono text-4xl font-bold text-slateBlue">-0.18</div>
+              <div id="ratioHint" class="mt-2 text-xs leading-relaxed text-ink/70">
+                天然地震通常具有較強的 Lg 剪力波能量，因此高頻段的 Pg/Lg 比值偏低。
+              </div>
+            </div>
+
+            <!-- Bar comparison -->
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-terracotta">Pg 波能量 (壓縮波)</span>
+                  <span id="pgPct" class="font-mono">42%</span>
+                </div>
+                <div class="w-full h-3 bg-paperDark rounded-full overflow-hidden">
+                  <div id="pgBar" class="h-full bg-terracotta rounded-full transition-all duration-300" style="width: 42%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-mutedTeal">Lg 波能量 (剪力波)</span>
+                  <span id="lgPct" class="font-mono">78%</span>
+                </div>
+                <div class="w-full h-3 bg-paperDark rounded-full overflow-hidden">
+                  <div id="lgBar" class="h-full bg-mutedTeal rounded-full transition-all duration-300" style="width: 78%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs text-ink/60 bg-paperDark/70 p-3 rounded-xl leading-relaxed">
+              💡 <strong>北韓核試爆觀測（2006–2017）：</strong> 牡丹江（MDJ）測站所記錄的多次核試爆波形，在高頻段（&gt;2 Hz）均展現明顯高於天然地震的 Pg/Lg 比值。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: TAIGER 炸測實驗 -->
+  <section id="taiger" class="py-20 border-t border-slateBlue/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-10">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-mutedTeal mb-2">03 · TAIGER Experiment</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mb-4">TAIGER 炸測實驗與 PGV 衰減關係</h2>
+        <p class="text-ink/80 leading-relaxed">
+          <strong>TAiwan Integrated GEodynamic Research（2008–2009）</strong>是臺灣大型地球動力學整合計畫。研究團隊在臺灣不同地區執行 10 次受控炸測實驗，佈設高密度 Geophone 與 Texan 地震儀，用以探索地下構造並建立近地表爆炸事件之地面最大速度（PGV）衰減關係式。
+        </p>
+      </div>
+
+      <!-- Workflow Tabs -->
+      <div class="mb-12">
+        <div class="flex flex-wrap gap-2 mb-4" id="workflowTabs">
+          <button onclick="switchTab(0)" class="wf-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-slateBlue text-white shadow-sm transition-all">1. 炸藥參數與耦合效應</button>
+          <button onclick="switchTab(1)" class="wf-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slateBlue/15 text-ink/75 hover:bg-paperDark transition-all">2. 資料品質檢驗 (SNR)</button>
+          <button onclick="switchTab(2)" class="wf-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slateBlue/15 text-ink/75 hover:bg-paperDark transition-all">3. 高斯濾波與 PGV 提取</button>
+          <button onclick="switchTab(3)" class="wf-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slateBlue/15 text-ink/75 hover:bg-paperDark transition-all">4. 衰減關係式反演</button>
+        </div>
+
+        <div id="tabContent" class="ink-card rounded-2xl p-6 sm:p-7 min-h-[150px]">
+          <h4 class="font-serif text-xl font-bold text-ink mb-2">影響爆炸轉換為地震波能量的關鍵因素</h4>
+          <p class="text-sm text-ink/80 leading-relaxed mb-4">
+            炸藥爆炸的大部分能量會轉化為光、熱、聲波與岩層破壞，僅少部分轉為地震波。研究發現每次爆破的轉換效率並不相同，取決於：
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <div class="p-3 rounded-xl bg-paper border border-slateBlue/10"><strong>當量 (Yield)</strong><br><span class="text-xs text-ink/70">炸藥量越大，震波能量越大</span></div>
+            <div class="p-3 rounded-xl bg-paper border border-slateBlue/10"><strong>爆炸深度</strong><br><span class="text-xs text-ink/70">深度越深，轉換效能通常越好</span></div>
+            <div class="p-3 rounded-xl bg-paper border border-slateBlue/10"><strong>周邊介質特性</strong><br><span class="text-xs text-ink/70">花崗岩與岩盤耦合效能較高</span></div>
+            <div class="p-3 rounded-xl bg-paper border border-slateBlue/10"><strong>耦合程度</strong><br><span class="text-xs text-ink/70">鬆垮或緊實影響震波激發</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive PGV Attenuation Plot -->
+      <div class="ink-card rounded-3xl p-6 sm:p-8 border border-slateBlue/15">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 space-y-5">
+            <div>
+              <span class="text-xs font-bold text-terracotta tracking-wider">互動式模型視覺化</span>
+              <h3 class="font-serif text-2xl font-bold text-ink mt-1">PGV<sub>h</sub> 衰減曲線計算器</h3>
+              <p class="text-sm text-ink/75 mt-2 leading-relaxed">
+                透過 TAIGER 炸測資料反演建立的水平向地表最大速度衰減關係式：
+              </p>
+              <div class="mt-3 p-3 rounded-xl bg-paperDark font-mono text-sm text-slateBlue text-center font-semibold">
+                log(PGV<sub>h</sub>) = a · log(R) + c · M<sub>L</sub> + d
+              </div>
+              <p class="text-xs text-ink/60 mt-2 text-center">（示意參數：a = -1.61, c = 1.16, d = -6.62）</p>
+            </div>
+
+            <div class="space-y-4 pt-2">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <label for="distSlider" class="font-medium text-ink">震央距離 R (km)</label>
+                  <span id="distVal" class="font-mono font-semibold text-slateBlue">20 km</span>
+                </div>
+                <input id="distSlider" type="range" min="2" max="100" step="1" value="20" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <label for="magSlider" class="font-medium text-ink">區域規模 M<sub>L</sub></label>
+                  <span id="magVal" class="font-mono font-semibold text-terracotta">2.2</span>
+                </div>
+                <input id="magSlider" type="range" min="1.0" max="4.0" step="0.1" value="2.2" class="w-full" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div class="p-3.5 rounded-xl bg-paper border border-slateBlue/15">
+                <div class="text-[11px] text-ink/60 mb-1">岩盤測站 (Rock)</div>
+                <div id="pgvRock" class="font-mono text-lg font-bold text-mutedTeal">0.00054 m/s</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-paper border border-terracotta/25">
+                <div class="text-[11px] text-ink/60 mb-1">西部平原 (場址放大)</div>
+                <div id="pgvPlain" class="font-mono text-lg font-bold text-terracotta">0.00129 m/s</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="bg-white rounded-2xl p-4 border border-slateBlue/10 shadow-inner">
+              <div class="flex items-center justify-between text-xs text-ink/70 mb-2">
+                <span class="font-semibold">PGV<sub>h</sub> 隨距離衰減比較（雙對數示意圖）</span>
+                <span class="flex items-center gap-3">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-mutedTeal inline-block"></span> 岩盤測站</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-terracotta inline-block"></span> 西部平原</span>
+                </span>
+              </div>
+              <canvas id="pgvCanvas" height="270"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 應用案例 — 高雄氣爆 -->
+  <section id="applications" class="py-20 bg-paperDark/60 border-t border-slateBlue/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta mb-2">04 · Application</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink mb-4">應用實例：2014/07/31 高雄氣爆事件</h2>
+          <p class="text-ink/80 leading-relaxed mb-5">
+            過去建立的地震波衰減模型多針對深層天然地震，然而<strong>近地表爆炸事件</strong>的震波傳播特性與天然地震有所差異。研究團隊將 TAIGER 計畫所建立的 PGV<sub>h</sub> 衰減公式應用於 2014 年高雄氣爆事件，成功估算該事件的區域規模。
+          </p>
+          <div class="space-y-3 text-sm text-ink/80">
+            <div class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-terracotta flex-shrink-0"></span>
+              <span>透過多測站觀測的 PGV 數值與衰減關係式比對，成功估算規模約 <strong>M<sub>L</sub> ≈ 2.18</strong>。</span>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-slateBlue flex-shrink-0"></span>
+              <span>西部平原地區所觀測到的 PGV 規律性與岩盤測站所呈現的模型仍有顯著差異，顯示區域地質特徵不容忽視。</span>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-mutedTeal flex-shrink-0"></span>
+              <span>未來仍須進一步建立專門適用於平原地區的近地表爆炸事件衰減方程式。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="ink-card rounded-3xl p-8 text-center border border-terracotta/20 relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-terracotta/10 blur-2xl"></div>
+            <div class="relative z-10">
+              <div class="text-xs font-semibold tracking-widest text-slateBlue uppercase mb-2">Estimated Local Magnitude</div>
+              <div class="font-serif text-6xl sm:text-7xl font-bold text-terracotta my-2">M<sub>L</sub> ≈ 2.18</div>
+              <div class="text-sm font-medium text-ink/80 mb-6">2014 年 7 月 31 日 · 高雄氣爆事件估算規模</div>
+              <div class="grid grid-cols-3 gap-3 pt-5 border-t border-slateBlue/10 text-xs">
+                <div>
+                  <div class="font-bold text-ink text-base">10 次</div>
+                  <div class="text-ink/60 mt-0.5">TAIGER 炸測資料</div>
+                </div>
+                <div>
+                  <div class="font-bold text-ink text-base">PGV<sub>h</sub></div>
+                  <div class="text-ink/60 mt-0.5">水平地表最大速度</div>
+                </div>
+                <div>
+                  <div class="font-bold text-ink text-base">區域性</div>
+                  <div class="text-ink/60 mt-0.5">平原與岩盤差異</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: 演講心得 (EXACT VERBATIM TEXT) -->
+  <section id="reflection" class="py-24 border-t border-slateBlue/10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-mutedTeal mb-2">05 · Lecture Reflection</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink">演講心得</h2>
+        <div class="flex flex-wrap justify-center gap-2 mt-4">
+          <span class="px-3 py-1 rounded-full bg-slateBlue/10 text-slateBlue text-xs font-medium">認識擴展</span>
+          <span class="px-3 py-1 rounded-full bg-terracotta/10 text-terracotta text-xs font-medium">Pg / Lg 判讀</span>
+          <span class="px-3 py-1 rounded-full bg-mutedTeal/10 text-mutedTeal text-xs font-medium">TAIGER 實驗</span>
+          <span class="px-3 py-1 rounded-full bg-amberSoft/15 text-amber-800 text-xs font-medium">科學方法</span>
+          <span class="px-3 py-1 rounded-full bg-ink/10 text-ink text-xs font-medium">未來展望</span>
+        </div>
+      </div>
+
+      <article class="ink-card rounded-3xl p-8 sm:p-12 shadow-lg border border-slateBlue/15 relative">
+        <div class="font-serif text-6xl text-terracotta/20 leading-none select-none mb-2">“</div>
+        <div class="space-y-6 text-ink/90 text-base sm:text-[17px] leading-[1.95] font-serif">
+          <p>透過這次「爆炸地震學」的演講，讓我對地震學有了更深入的認識。過去提到地震，我通常會想到板塊運動、斷層錯動所造成的天然地震，較少想到人為爆炸也能產生地震波，甚至可以透過地震波的分析來研究爆炸事件。這次演講讓我了解到，地震學不僅能應用於天然地震的監測，也能運用在核試爆偵測及地下構造研究等不同領域，讓我對地震學的實際應用有了新的看法。</p>
+
+          <p>演講中讓我印象深刻的是，如何利用地震波來區分天然地震與爆炸事件。講者介紹了 P 波、Lg 波及表面波等不同地震波的特性，並透過 Pg 與 Lg 波的頻譜比值進行分析。原本我認為只要觀察地震波形，就能大致判斷地震事件的類型，但從演講中的研究案例可以發現，實際分析還需要考慮地震波的傳播路徑、頻率、雜訊及地質環境等因素。這讓我體會到，地震資料的判讀並不是單純觀察圖表，而是需要結合物理原理與數據分析，才能得到較可靠的結果。</p>
+
+          <blockquote class="my-6 pl-5 border-l-4 border-terracotta italic text-slateBlue text-lg leading-relaxed">
+            原本看似抽象的地震波理論，其實可以應用在核試爆監測、地下構造探測及地震危害評估等方面。
+          </blockquote>
+
+          <p>另外，演講中介紹的 TAIGER 炸測實驗也讓我感到相當有趣。透過在臺灣不同地區進行炸測實驗，研究人員可以蒐集地震波資料，進一步分析地震波在地下傳播的情形。其中，利用地震波振幅隨距離衰減的關係來研究地下構造，讓我了解到地震波除了可以用來判斷地震的位置與規模，也能成為探索地下環境的重要工具。尤其當不同地區的地質條件有所差異時，地震波的傳播與衰減情形也可能不同，因此在建立分析模型時，必須考慮區域性的地質特徵。</p>
+
+          <p>這次演講也讓我了解到，科學研究往往需要經過大量的資料蒐集、處理與驗證，才能得到具有參考價值的結果。從地震波形的辨識、資料品質檢查，到最後建立震波衰減關係式，每個步驟都會影響研究結果的可靠性。雖然演講中有些公式和分析方法對我來說仍然比較複雜，但透過實際案例的說明，讓我更能理解這些理論在真實研究中的用途，也感受到地震學是一門結合理論與實務的學科。</p>
+
+          <p>整體而言，這次演講不僅增加了我對爆炸地震學的認識，也讓我了解到地球科學的應用範圍比想像中更加廣泛。原本看似抽象的地震波理論，其實可以應用在核試爆監測、地下構造探測及地震危害評估等方面。未來在學習相關課程時，我希望自己不只是記住公式與理論，也能進一步思考這些知識如何應用在實際問題上，並培養分析資料與獨立思考的能力。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-10 border-t border-slateBlue/10 bg-paperDark/80 text-center text-sm text-ink/65">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-1.5">
+      <div class="font-serif font-semibold text-ink">爆炸地震學：近地表爆炸事件之地面最大速度 (PGV) 衰減關係研究</div>
+      <div>演講講者：梁文宗（中央研究院地球科學研究所） · 互動式學習筆記網站</div>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script>
+    // 1. Mobile Menu Toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // 2. Reading Progress Bar
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById('progressBar').style.width = progress + '%';
+    });
+
+    // 3. Forensic Case Accordion
+    function toggleCase(card) {
+      card.classList.toggle('open');
+    }
+
+    // 4. Hero Background Animated Seismic Wave
+    const heroCanvas = document.getElementById('heroWaveCanvas');
+    const heroCtx = heroCanvas.getContext('2d');
+    let heroTime = 0;
+
+    function resizeHeroCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = heroCanvas.getBoundingClientRect();
+      heroCanvas.width = rect.width * dpr;
+      heroCanvas.height = rect.height * dpr;
+      heroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawHeroWaves() {
+      const w = heroCanvas.getBoundingClientRect().width;
+      const h = heroCanvas.getBoundingClientRect().height;
+      heroCtx.clearRect(0, 0, w, h);
+
+      const traces = [
+        { y: h * 0.32, color: 'rgba(63, 94, 109, 0.22)', amp: 24, freq: 0.014, speed: 0.025, center: 0.65 },
+        { y: h * 0.56, color: 'rgba(76, 124, 123, 0.25)', amp: 38, freq: 0.022, speed: 0.032, center: 0.58 },
+        { y: h * 0.78, color: 'rgba(196, 104, 75, 0.20)', amp: 20, freq: 0.018, speed: 0.020, center: 0.72 },
+      ];
+
+      traces.forEach((t, idx) => {
+        heroCtx.beginPath();
+        heroCtx.strokeStyle = t.color;
+        heroCtx.lineWidth = 1.6;
+        for (let x = 0; x <= w; x += 4) {
+          const nx = x / w;
+          const env = Math.exp(-Math.pow((nx - (t.center + 0.08 * Math.sin(heroTime * 0.4 + idx))) / 0.14, 2));
+          const wave = Math.sin(x * t.freq - heroTime * (1.2 + idx * 0.3)) * Math.cos(x * 0.005 + heroTime * 0.5);
+          const y = t.y + wave * t.amp * (0.2 + env);
+          if (x === 0) heroCtx.moveTo(x, y);
+          else heroCtx.lineTo(x, y);
+        }
+        heroCtx.stroke();
+      });
+
+      heroTime += 0.04;
+      requestAnimationFrame(drawHeroWaves);
+    }
+
+    // 5. Pg vs. Lg Interactive Simulator
+    let eventType = 'eq';
+    const simCanvas = document.getElementById('simCanvas');
+    const simCtx = simCanvas.getContext('2d');
+    const freqSlider = document.getElementById('freqSlider');
+    const noiseSlider = document.getElementById('noiseSlider');
+
+    function setEventType(type) {
+      eventType = type;
+      const btnEq = document.getElementById('btnEq');
+      const btnExp = document.getElementById('btnExp');
+      if (type === 'eq') {
+        btnEq.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-slateBlue shadow-sm';
+        btnExp.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-ink/70 hover:text-ink';
+      } else {
+        btnExp.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-terracotta shadow-sm';
+        btnEq.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-ink/70 hover:text-ink';
+      }
+      updateSimulator();
+    }
+
+    function updateSimulator() {
+      const freq = parseFloat(freqSlider.value);
+      const noise = parseFloat(noiseSlider.value) / 100;
+      document.getElementById('freqVal').textContent = freq.toFixed(1) + ' Hz';
+      document.getElementById('noiseVal').textContent = Math.round(noise * 100) + '%';
+
+      const eventName = eventType === 'eq' ? '天然地震' : '地下核試爆 / 炸測事件';
+      document.getElementById('simLabel').textContent = `模擬測站：MDJ 牡丹江測站 | 事件：${eventName}`;
+
+      // Calculate synthetic Pg/Lg amplitudes
+      let pgAmp, lgAmp;
+      if (eventType === 'eq') {
+        pgAmp = 0.36 + (freq - 1) * 0.015;
+        lgAmp = 0.86 - (freq - 1) * 0.025;
+      } else {
+        pgAmp = 0.72 + (freq - 1) * 0.03;
+        lgAmp = 0.42 - (freq - 1) * 0.025;
+      }
+      // Noise pulls ratio toward 1 (0 in log10)
+      pgAmp = Math.max(0.1, Math.min(1, pgAmp + (noise * 0.12)));
+      lgAmp = Math.max(0.1, Math.min(1, lgAmp + (noise * 0.18)));
+
+      const logRatio = Math.log10(pgAmp / lgAmp);
+      const ratioEl = document.getElementById('ratioReadout');
+      ratioEl.textContent = (logRatio >= 0 ? '+' : '') + logRatio.toFixed(2);
+      ratioEl.className = logRatio > 0.1
+        ? 'font-mono text-4xl font-bold text-terracotta'
+        : 'font-mono text-4xl font-bold text-slateBlue';
+
+      document.getElementById('pgPct').textContent = Math.round(pgAmp * 100) + '%';
+      document.getElementById('lgPct').textContent = Math.round(lgAmp * 100) + '%';
+      document.getElementById('pgBar').style.width = Math.round(pgAmp * 100) + '%';
+      document.getElementById('lgBar').style.width = Math.round(lgAmp * 100) + '%';
+
+      const hint = document.getElementById('ratioHint');
+      if (noise > 0.4) {
+        hint.textContent = '⚠️ 背景雜訊偏高，會模糊 Pg 與 Lg 的能量差異，提高判讀不確定性。';
+      } else if (eventType === 'eq') {
+        hint.textContent = '天然地震通常具有較強的 Lg 剪力波能量，因此在高頻段的 Pg/Lg 比值偏低。';
+      } else {
+        hint.textContent = '地下爆炸以膨脹波為主，Pg 壓縮波顯著較強，高頻段 Pg/Lg 比值明顯偏高。';
+      }
+
+      drawSimWaveform(pgAmp, lgAmp, freq, noise);
+    }
+
+    function drawSimWaveform(pgAmp, lgAmp, freq, noise) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = simCanvas.getBoundingClientRect();
+      simCanvas.width = rect.width * dpr;
+      simCanvas.height = 220 * dpr;
+      simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = 220;
+      const mid = h / 2;
+
+      simCtx.clearRect(0, 0, w, h);
+
+      // Subtle grid
+      simCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+      simCtx.lineWidth = 1;
+      for (let i = 1; i < 6; i++) {
+        simCtx.beginPath();
+        simCtx.moveTo(0, (h / 6) * i);
+        simCtx.lineTo(w, (h / 6) * i);
+        simCtx.stroke();
+      }
+
+      // Pg & Lg highlight windows
+      simCtx.fillStyle = 'rgba(224, 122, 95, 0.16)';
+      simCtx.fillRect(w * 0.18, 12, w * 0.14, h - 24);
+      simCtx.fillStyle = 'rgba(129, 178, 154, 0.16)';
+      simCtx.fillRect(w * 0.44, 12, w * 0.24, h - 24);
+
+      // Labels
+      simCtx.font = 'bold 12px monospace';
+      simCtx.fillStyle = '#E07A5F';
+      simCtx.fillText('Pg', w * 0.23, 28);
+      simCtx.fillStyle = '#81B29A';
+      simCtx.fillText('Lg', w * 0.54, 28);
+
+      // Waveform
+      simCtx.beginPath();
+      simCtx.strokeStyle = eventType === 'eq' ? '#81B29A' : '#E07A5F';
+      simCtx.lineWidth = 1.8;
+
+      for (let x = 0; x <= w; x += 2) {
+        const nx = x / w;
+        const pgEnv = Math.exp(-Math.pow((nx - 0.25) / 0.045, 2));
+        const lgEnv = Math.exp(-Math.pow((nx - 0.56) / 0.085, 2));
+        const pseudoNoise = Math.sin(x * 0.71) * Math.cos(x * 1.13) * noise * 0.35;
+        const carrierPg = Math.sin(nx * 90 * (0.6 + freq * 0.12));
+        const carrierLg = Math.sin(nx * 65 * (0.5 + freq * 0.08));
+        const yVal = (pgEnv * pgAmp * carrierPg + lgEnv * lgAmp * carrierLg + pseudoNoise) * (h * 0.38);
+        if (x === 0) simCtx.moveTo(x, mid - yVal);
+        else simCtx.lineTo(x, mid - yVal);
+      }
+      simCtx.stroke();
+    }
+
+    freqSlider.addEventListener('input', updateSimulator);
+    noiseSlider.addEventListener('input', updateSimulator);
+
+    // 6. TAIGER Workflow Tabs
+    const tabData = [
+      {
+        title: '影響爆炸轉換為地震波能量的關鍵因素',
+        desc: '炸藥爆炸的大部分能量會轉化為光、熱、聲波與岩層破壞，僅少部分轉為地震波。研究發現每次爆破的轉換效率並不相同，取決於：',
+        items: [
+          ['當量 (Yield)', '炸藥量越大，震波能量越大'],
+          ['爆炸深度', '深度越深，轉換效能通常越好'],
+          ['周邊介質特性', '花崗岩與岩盤耦合效能較高'],
+          ['耦合程度', '鬆垮或緊實影響震波激發']
+        ]
+      },
+      {
+        title: '資料品質檢驗與時頻圖分析',
+        desc: '在進行反演之前，必須先將原始紀錄轉換為真實的地面振動速度（m/s），並透過嚴格的品質檢驗剔除受干擾的資料：',
+        items: [
+          ['去除儀器響應', '還原真實地表振動速度'],
+          ['訊噪比 (SNR)', '確認 P 波訊號顯著高於背景雜訊'],
+          ['時頻圖分析', '檢視不同距離的能量頻率分布'],
+          ['波形挑選', '人工與自動比對確認到時正確']
+        ]
+      },
+      {
+        title: '主頻高斯濾波與 PGV 提取',
+        desc: '為了降低雜訊干擾並精確量測主要震波能量，研究團隊採用主頻高斯濾波（Gaussian Filter），再從處理後的波形中提取最大振幅：',
+        items: [
+          ['中心頻率選取', '依各測站主要頻段進行濾波'],
+          ['垂直向 PGV', '分析垂直地表最大速度隨距離衰減'],
+          ['水平向 PGVh', '提供工程評估與規模估算指標'],
+          ['多重潛沒波', '觀察 Multiple Diving Waves 特徵']
+        ]
+      },
+      {
+        title: 'PGVh 衰減關係式反演與評估',
+        desc: '彙整 TAIGER 10 次炸測的數千筆觀測紀錄，利用迴歸反演建立適用於近地表爆炸事件的區域衰減模型，並檢查殘差分布：',
+        items: [
+          ['經驗公式', 'log(PGVh) = a·log(R) + c·ML + d'],
+          ['反演參數', 'a = -1.61, c = 1.16, d = -6.62'],
+          ['殘差檢驗', '確認預測值與觀測值具高度一致性'],
+          ['區域差異', '比較西部平原與岩盤測站的不同衰減']
+        ]
+      }
+    ];
+
+    function switchTab(idx) {
+      document.querySelectorAll('.wf-tab').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'wf-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-slateBlue text-white shadow-sm transition-all';
+        } else {
+          btn.className = 'wf-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slateBlue/15 text-ink/75 hover:bg-paperDark transition-all';
+        }
+      });
+      const d = tabData[idx];
+      document.getElementById('tabContent').innerHTML = `
+        <h4 class="font-serif text-xl font-bold text-ink mb-2">${d.title}</h4>
+        <p class="text-sm text-ink/80 leading-relaxed mb-4">${d.desc}</p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+          ${d.items.map(it => `<div class="p-3 rounded-xl bg-paper border border-slateBlue/10"><strong>${it[0]}</strong><br><span class="text-xs text-ink/70">${it[1]}</span></div>`).join('')}
+        </div>
+      `;
+    }
+
+    // 7. PGV Attenuation Interactive Canvas
+    const pgvCanvas = document.getElementById('pgvCanvas');
+    const pgvCtx = pgvCanvas.getContext('2d');
+    const distSlider = document.getElementById('distSlider');
+    const magSlider = document.getElementById('magSlider');
+
+    function calcPGV(R, ML, plainOffset = 0) {
+      const a = -1.61, c = 1.16, d = -6.62;
+      const logPgv = a * Math.log10(R) + c * ML + d + plainOffset;
+      return Math.pow(10, logPgv);
+    }
+
+    function updatePGVPlot() {
+      const R = parseFloat(distSlider.value);
+      const ML = parseFloat(magSlider.value);
+      document.getElementById('distVal').textContent = R + ' km';
+      document.getElementById('magVal').textContent = ML.toFixed(1);
+
+      const rockVal = calcPGV(R, ML, 0);
+      const plainVal = calcPGV(R, ML, 0.38); // Illustrative site amplification
+      document.getElementById('pgvRock').textContent = rockVal.toExponential(2) + ' m/s';
+      document.getElementById('pgvPlain').textContent = plainVal.toExponential(2) + ' m/s';
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = pgvCanvas.getBoundingClientRect();
+      pgvCanvas.width = rect.width * dpr;
+      pgvCanvas.height = 270 * dpr;
+      pgvCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = 270;
+      const pad = { l: 52, r: 20, t: 20, b: 36 };
+      const plotW = w - pad.l - pad.r;
+      const plotH = h - pad.t - pad.b;
+
+      pgvCtx.clearRect(0, 0, w, h);
+
+      const minLogR = Math.log10(1);
+      const maxLogR = Math.log10(120);
+      const minLogP = -6.5;
+      const maxLogP = -1.0;
+
+      const xMap = r => pad.l + ((Math.log10(r) - minLogR) / (maxLogR - minLogR)) * plotW;
+      const yMap = p => pad.t + plotH - ((Math.log10(p) - minLogP) / (maxLogP - minLogP)) * plotH;
+
+      // Grid lines
+      pgvCtx.strokeStyle = 'rgba(63,94,109,0.1)';
+      pgvCtx.lineWidth = 1;
+      [1, 5, 10, 20, 50, 100].forEach(r => {
+        const x = xMap(r);
+        pgvCtx.beginPath();
+        pgvCtx.moveTo(x, pad.t);
+        pgvCtx.lineTo(x, h - pad.b);
+        pgvCtx.stroke();
+        pgvCtx.fillStyle = '#5c6b73';
+        pgvCtx.font = '11px sans-serif';
+        pgvCtx.textAlign = 'center';
+        pgvCtx.fillText(r + '', x, h - pad.b + 16);
+      });
+      [-6, -5, -4, -3, -2, -1].forEach(lp => {
+        const y = yMap(Math.pow(10, lp));
+        pgvCtx.beginPath();
+        pgvCtx.moveTo(pad.l, y);
+        pgvCtx.lineTo(w - pad.r, y);
+        pgvCtx.stroke();
+        pgvCtx.fillStyle = '#5c6b73';
+        pgvCtx.textAlign = 'right';
+        pgvCtx.fillText('10^' + lp, pad.l - 8, y + 4);
+      });
+
+      // Axis label
+      pgvCtx.fillStyle = '#243038';
+      pgvCtx.font = 'bold 11px sans-serif';
+      pgvCtx.textAlign = 'center';
+      pgvCtx.fillText('距離 R (km)', pad.l + plotW / 2, h - 6);
+
+      // Draw Rock curve
+      pgvCtx.beginPath();
+      pgvCtx.strokeStyle = '#4C7C7B';
+      pgvCtx.lineWidth = 2.5;
+      for (let r = 1; r <= 120; r += 2) {
+        const x = xMap(r);
+        const y = yMap(calcPGV(r, ML, 0));
+        if (r === 1) pgvCtx.moveTo(x, y);
+        else pgvCtx.lineTo(x, y);
+      }
+      pgvCtx.stroke();
+
+      // Draw Plain curve
+      pgvCtx.beginPath();
+      pgvCtx.strokeStyle = '#C4684B';
+      pgvCtx.lineWidth = 2.5;
+      pgvCtx.setLineDash([6, 4]);
+      for (let r = 1; r <= 120; r += 2) {
+        const x = xMap(r);
+        const y = yMap(calcPGV(r, ML, 0.38));
+        if (r === 1) pgvCtx.moveTo(x, y);
+        else pgvCtx.lineTo(x, y);
+      }
+      pgvCtx.stroke();
+      pgvCtx.setLineDash([]);
+
+      // Current distance marker dots
+      const mx = xMap(R);
+      pgvCtx.beginPath();
+      pgvCtx.fillStyle = '#4C7C7B';
+      pgvCtx.arc(mx, yMap(rockVal), 5.5, 0, Math.PI * 2);
+      pgvCtx.fill();
+
+      pgvCtx.beginPath();
+      pgvCtx.fillStyle = '#C4684B';
+      pgvCtx.arc(mx, yMap(plainVal), 5.5, 0, Math.PI * 2);
+      pgvCtx.fill();
+    }
+
+    distSlider.addEventListener('input', updatePGVPlot);
+    magSlider.addEventListener('input', updatePGVPlot);
+
+    // Init & Resize
+    window.addEventListener('resize', () => {
+      resizeHeroCanvas();
+      updateSimulator();
+      updatePGVPlot();
+    });
+
+    window.onload = function () {
+      resizeHeroCanvas();
+      drawHeroWaves();
+      updateSimulator();
+      updatePGVPlot();
+    };
+  </script>
+</body>
+</html>
